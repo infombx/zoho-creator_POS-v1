@@ -1,0 +1,1866 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Furniture POS - Mauritius</title>
+  
+  <!-- Quagga for barcode scanning -->
+  <script src="https://unpkg.com/quagga/dist/quagga.min.js"></script>
+  
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      background: linear-gradient(135deg, #f0a46a, #683208 100%);
+      min-height: 100vh;
+    }
+    
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+      padding: 20px;
+      gap: 20px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    
+    /* Left Panel - Products */
+    .left-panel {
+      flex: 3;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    
+    .header {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    .logo {
+      font-size: 28px;
+      font-weight: 800;
+      color: #2c3e50;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .logo-icon {
+      background: linear-gradient(135deg, #ebb068 0%, #4e3415 100%);
+      color: white;
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+    
+    .search-container {
+      flex: 1;
+      display: flex;
+      gap: 12px;
+    }
+    
+    .search-box {
+      flex: 1;
+      padding: 14px 18px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 15px;
+      background: #f8fafc;
+      transition: all 0.3s;
+    }
+    
+    .search-box:focus {
+      outline: none;
+      border-color: #667eea;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .btn {
+      padding: 14px 24px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s;
+      font-size: 15px;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #ebb068 0%, #4e3415 100%);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-secondary {
+      background: white;
+      color: #2c3e50;
+      border: 2px solid #e2e8f0;
+    }
+    
+    .btn-secondary:hover {
+      border-color: #667eea;
+      transform: translateY(-2px);
+    }
+    
+    .btn-success {
+      background: linear-gradient(135deg, #ebb068 0%, #4e3415 100%);
+      color: white;
+    }
+    
+    .btn-success:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0, 176, 155, 0.3);
+    }
+    
+    .btn-danger {
+      background: linear-gradient(135deg, #ebb068 0%, #4e3415 100%);
+      color: white;
+    }
+    
+    .btn-danger:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(255, 65, 108, 0.3);
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+    }
+    
+    /* Scanner */
+    .scanner-container {
+      background: #1a1a1a;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      display: none;
+    }
+    
+    #barcode-preview {
+      width: 100%;
+      height: 350px;
+      background: #000;
+      border-radius: 10px;
+    }
+    
+    /* Products Grid */
+    .products-grid {
+      flex: 1;
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+      overflow-y: auto;
+    }
+    
+    .product-card {
+      border: 2px solid #e2e8f0;
+      border-radius: 15px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.3s;
+      cursor: pointer;
+      background: white;
+    }
+    
+    .product-card:hover {
+      border-color: #667eea;
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+    }
+    
+    .product-image {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ebb068 0%, #4e3415 100%);
+    }
+    
+    .product-name {
+      font-weight: 700;
+      font-size: 17px;
+      color: #2c3e50;
+      height: 40px;
+      overflow: hidden;
+    }
+    
+    .product-details {
+      font-size: 14px;
+      color: #64748b;
+      line-height: 1.4;
+    }
+    
+    .product-price {
+      font-weight: 800;
+      font-size: 20px;
+      color: #00b09b;
+    }
+    
+    .product-stock {
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      background: #d1fae5;
+      color: #065f46;
+      display: inline-block;
+      font-weight: 600;
+    }
+    
+    .low-stock {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    
+    .out-of-stock {
+      background: #f3f4f6;
+      color: #6b7280;
+    }
+    
+    /* Right Panel - Cart */
+    .right-panel {
+      flex: 1;
+      min-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    
+    .cart-container {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+    
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+    
+    .cart-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #2c3e50;
+    }
+    
+    .cashier-info {
+      font-size: 14px;
+      color: #64748b;
+      background: #f8fafc;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    
+    .cart-items {
+      max-height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    .cart-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 15px;
+      border: 2px solid #f1f5f9;
+      border-radius: 12px;
+      transition: all 0.3s;
+    }
+    
+    .cart-item:hover {
+      border-color: #667eea;
+      background: #f8fafc;
+    }
+    
+    .cart-item-image {
+      width: 70px;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid #e2e8f0;
+    }
+    
+    .cart-item-details {
+      flex: 1;
+    }
+    
+    .cart-item-name {
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #2c3e50;
+    }
+    
+    .cart-item-price {
+      color: #64748b;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    
+    .quantity-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f1f5f9;
+      padding: 8px;
+      border-radius: 10px;
+    }
+    
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: white;
+      color: #667eea;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .qty-btn:hover {
+      background: #667eea;
+      color: white;
+    }
+    
+    .qty-display {
+      min-width: 40px;
+      text-align: center;
+      font-weight: 800;
+      color: #2c3e50;
+    }
+    
+    .remove-btn {
+      color: #ff416c;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      font-size: 18px;
+      transition: all 0.3s;
+    }
+    
+    .remove-btn:hover {
+      transform: scale(1.2);
+    }
+    
+    .cart-totals {
+      border-top: 2px solid #f1f5f9;
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .total-label {
+      color: #64748b;
+      font-size: 15px;
+    }
+    
+    .total-value {
+      font-weight: 700;
+      font-size: 16px;
+    }
+    
+    .grand-total {
+      background: linear-gradient(135deg, #ebb068 0%, #4e3415 100%);
+      color: white;
+      padding: 15px;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+    
+    .grand-total .total-label {
+      color: white;
+      font-size: 18px;
+    }
+    
+    .grand-total .total-value {
+      color: white;
+      font-size: 24px;
+      font-weight: 800;
+    }
+    
+    .cart-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    
+    /* Quick Actions */
+    .quick-actions {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .actions-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 20px;
+      color: #2c3e50;
+    }
+    
+    .action-buttons-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(5px);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      width: 550px;
+      max-width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+    }
+    
+    .modal-header {
+      margin-bottom: 25px;
+      text-align: center;
+    }
+    
+    .modal-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+    
+    .modal-subtitle {
+      color: #64748b;
+      font-size: 15px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+      color: #2c3e50;
+      font-size: 15px;
+    }
+    
+    .form-input {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 15px;
+      transition: all 0.3s;
+    }
+    
+    .form-input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .payment-method-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    
+    .payment-option {
+      padding: 15px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+    }
+    
+    .payment-option:hover {
+      border-color: #667eea;
+      transform: translateY(-2px);
+    }
+    
+    .payment-option.selected {
+      border-color: #667eea;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      transform: translateY(-2px);
+    }
+    
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 30px;
+      justify-content: flex-end;
+    }
+    
+    /* Receipt */
+    .receipt-container {
+      font-family: 'Courier New', monospace;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      max-width: 420px;
+      border: 3px dashed #e2e8f0;
+    }
+    
+    .receipt-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    
+    .receipt-title {
+      font-weight: 900;
+      font-size: 20px;
+      margin-bottom: 5px;
+      letter-spacing: 1px;
+    }
+    
+    .receipt-items {
+      margin: 20px 0;
+    }
+    
+    .receipt-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px dotted #e2e8f0;
+    }
+    
+    .receipt-divider {
+      border-top: 2px dashed #000;
+      margin: 15px 0;
+    }
+    
+    .receipt-total {
+      font-weight: 900;
+      font-size: 18px;
+    }
+    
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 50px;
+      color: #64748b;
+      grid-column: 1 / -1;
+    }
+    
+    .loading::after {
+      content: '';
+      display: inline-block;
+      width: 30px;
+      height: 30px;
+      border: 3px solid #e2e8f0;
+      border-top-color: #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-left: 15px;
+      vertical-align: middle;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* Empty States */
+    .empty-state {
+      text-align: center;
+      padding: 50px;
+      color: #94a3b8;
+      grid-column: 1 / -1;
+    }
+    
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 15px;
+      opacity: 0.5;
+    }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 4px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .app-container {
+        flex-direction: column;
+      }
+      
+      .right-panel {
+        min-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- Left Panel: Products -->
+  <div class="left-panel">
+    <div class="header">
+      <div class="logo">
+        <div class="logo-icon">🪑</div>
+        <span>POS-Furniture</span>
+      </div>
+      
+      <div class="search-container">
+        <input type="text" 
+               id="searchInput" 
+               class="search-box" 
+               placeholder="Search furniture, enter SKU, or scan barcode..."
+               onkeypress="if(event.key === 'Enter') searchProducts()">
+        <button class="btn btn-primary" onclick="searchProducts()">
+          🔍 Search
+        </button>
+      </div>
+      
+      <div class="action-buttons">
+        <button class="btn btn-secondary" onclick="toggleScanner()">
+          📷 Scan Barcode
+        </button>
+        <button class="btn btn-success" onclick="openSession()">
+          👤 Open Cashier Session
+        </button>
+      </div>
+    </div>
+    
+    <!-- Scanner -->
+    <div class="scanner-container" id="scannerContainer">
+      <div id="barcode-preview"></div>
+      <div style="margin-top: 15px; display: flex; gap: 12px;">
+        <button class="btn btn-danger" onclick="stopScanner()">
+          ❌ Stop Scanning
+        </button>
+        <button class="btn btn-secondary" onclick="manualBarcodeEntry()">
+          ⌨️ Enter Barcode Manually
+        </button>
+      </div>
+    </div>
+    
+    <!-- Products Grid -->
+    <div class="products-grid" id="productsGrid">
+      <div class="loading">Loading furniture products...</div>
+    </div>
+  </div>
+  
+  <!-- Right Panel: Cart -->
+  <div class="right-panel">
+    <div class="cart-container">
+      <div class="cart-header">
+        <div>
+          <div class="cart-title">🛒 Shopping Cart</div>
+          <div class="cashier-info" id="cashierInfo">
+            Cashier: Not signed in • Session: Not started
+          </div>
+        </div>
+        <button class="btn btn-danger" onclick="clearCart()">
+          🗑️ Clear Cart
+        </button>
+      </div>
+      
+      <div class="cart-items" id="cartItems">
+        <div class="empty-state">
+          <div class="empty-state-icon">🛒</div>
+          <div>Your cart is empty</div>
+          <div style="font-size: 14px; margin-top: 10px;">Add products from the left panel</div>
+        </div>
+      </div>
+      
+      <div class="cart-totals">
+        <div class="total-row">
+          <span class="total-label">Subtotal:</span>
+          <span class="total-value" id="subtotal">Rs 0.00</span>
+        </div>
+        <div class="total-row">
+          <span class="total-label">VAT (15%):</span>
+          <span class="total-value" id="tax">Rs 0.00</span>
+        </div>
+        <div class="total-row grand-total">
+          <span class="total-label">Total Amount:</span>
+          <span class="total-value" id="total">Rs 0.00</span>
+        </div>
+      </div>
+      
+      <div class="cart-actions">
+        <button class="btn btn-primary" style="flex: 1;" onclick="openCheckoutModal()">
+          💳 Proceed to Checkout
+        </button>
+        <button class="btn btn-secondary" onclick="printQuote()">
+          🖨️ Print Quote
+        </button>
+      </div>
+    </div>
+    
+    <div class="quick-actions">
+      <div class="actions-title">⚡ Quick Actions</div>
+      <div class="action-buttons-grid">
+        <button class="btn btn-secondary" onclick="viewLowStock()">
+          📉 View Low Stock
+        </button>
+        <button class="btn btn-secondary" onclick="viewReports()">
+          📊 Daily Reports
+        </button>
+        <button class="btn btn-secondary" onclick="addCustomer()">
+          👥 Add Customer
+        </button>
+        <button class="btn btn-secondary" onclick="viewTransactions()">
+          💰 Today's Sales
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Checkout Modal -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">💳 Complete Purchase</div>
+      <div class="modal-subtitle">Finalize sale and generate invoice</div>
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label">Customer Information</label>
+      <input type="text" id="customerName" class="form-input" placeholder="Customer name (optional)">
+      <input type="tel" id="customerPhone" class="form-input" placeholder="Phone number (optional)" style="margin-top: 10px;">
+      <input type="text" id="customerAddress" class="form-input" placeholder="Delivery address (optional)" style="margin-top: 10px;">
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label">Payment Method</label>
+      <div class="payment-method-grid">
+        <div class="payment-option" onclick="selectPayment('Cash')">💵 Cash</div>
+        <div class="payment-option" onclick="selectPayment('Card')">💳 Card</div>
+        <div class="payment-option" onclick="selectPayment('Mauritius Bank')">🏦 Bank Transfer</div>
+        <div class="payment-option" onclick="selectPayment('Mixed')">🔀 Mixed</div>
+      </div>
+    </div>
+    
+    <div id="mixedPaymentSection" style="display: none;">
+      <div class="form-group">
+        <label class="form-label">Mixed Payment Details</label>
+        <input type="number" id="cashAmount" class="form-input" placeholder="Cash amount (Rs)">
+        <input type="number" id="cardAmount" class="form-input" placeholder="Card amount (Rs)" style="margin-top: 10px;">
+      </div>
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label">Amount Paid (Rs)</label>
+      <input type="number" id="amountPaid" class="form-input" placeholder="Enter amount paid in Rs" 
+             oninput="calculateChange()" value="0">
+      <div id="changeAmount" style="margin-top: 10px; font-weight: 700; font-size: 16px; padding: 10px; border-radius: 10px;"></div>
+    </div>
+    
+    <div style="background: #f8fafc; padding: 15px; border-radius: 12px; margin-top: 20px;">
+      <div style="font-weight: 700; margin-bottom: 10px; color: #2c3e50;">Order Summary</div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+        <span>Subtotal:</span>
+        <span id="modalSubtotal">Rs 0.00</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+        <span>VAT (15%):</span>
+        <span id="modalTax">Rs 0.00</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-weight: 700; color: #667eea;">
+        <span>Total:</span>
+        <span id="modalTotal">Rs 0.00</span>
+      </div>
+    </div>
+    
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeCheckoutModal()">
+        Cancel
+      </button>
+      <button class="btn btn-success" onclick="processCheckout()" style="min-width: 180px;">
+        ✅ Complete Sale
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Receipt Modal -->
+<div class="modal-overlay" id="receiptModal">
+  <div class="modal-content">
+    <div class="receipt-container" id="receiptContent">
+      <!-- Receipt will be generated here -->
+    </div>
+    <div style="margin-top: 25px; text-align: center;">
+      <button class="btn btn-primary" onclick="printReceipt()" style="margin-right: 10px;">
+        🖨️ Print Receipt
+      </button>
+      <button class="btn btn-secondary" onclick="closeReceiptModal()">
+        Close
+      </button>
+      <button class="btn btn-success" onclick="sendReceiptSMS()" style="margin-top: 10px;">
+        📱 Send SMS Receipt
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================
+// CONFIGURATION FOR MAURITIUS FURNITURE SHOP
+// ============================================
+const CONFIG = {
+  APP_NAME: "POS -By MetaBox Technology",
+  FORMS: {
+    PRODUCTS: "Products",
+    CART: "Cart",
+    SALES: "Sales",
+    SALES_ITEMS: "Sales_Items"
+  },
+  TAX_RATE: 0.15, // Mauritius VAT Rate
+  CURRENCY: "Rs",
+  COMPANY_INFO: {
+    name: "Royal Furniture Mauritius",
+    address: "Royal Road, Port Louis, Mauritius",
+    phone: "+230 5XX-XXXX",
+    email: "sales@royalfurniture.mu",
+    businessId: "B1234567",
+    vatNumber: "VAT1234567"
+  }
+};
+
+// ============================================
+// GLOBAL VARIABLES
+// ============================================
+let currentCart = [];
+let currentSession = null;
+let currentCashier = null;
+let selectedPaymentMethod = 'Cash';
+let productsCache = [];
+
+// ============================================
+// INITIALIZATION
+// ============================================
+document.addEventListener('DOMContentLoaded', function() {
+  loadProducts();
+  updateCartDisplay();
+  
+  // Check for existing session
+  const savedSession = localStorage.getItem('mauritius_pos_session');
+  if (savedSession) {
+    try {
+      const sessionData = JSON.parse(savedSession);
+      currentSession = sessionData.id;
+      currentCashier = sessionData.cashier;
+      document.getElementById('cashierInfo').textContent = 
+        `Cashier: ${currentCashier} • Session: ${currentSession}`;
+    } catch (e) {
+      console.error('Error loading session:', e);
+    }
+  }
+});
+
+// ============================================
+// PRODUCT FUNCTIONS
+// ============================================
+async function loadProducts(searchTerm = '') {
+  try {
+    const productsGrid = document.getElementById('productsGrid');
+    productsGrid.innerHTML = '<div class="loading">Loading furniture products...</div>';
+    
+    let criteria = '';
+    if (searchTerm && searchTerm.trim() !== '') {
+      criteria = `(Product_Name.contains("${searchTerm}") || SKU.contains("${searchTerm}") || Category.contains("${searchTerm}"))`;
+    }
+    
+    // Simulated Zoho Creator API call
+    const products = await simulateZohoGetRecords(CONFIG.FORMS.PRODUCTS, criteria);
+    
+    productsCache = products;
+    displayProducts(products);
+  } catch (error) {
+    console.error('Error loading products:', error);
+    document.getElementById('productsGrid').innerHTML = 
+      '<div class="empty-state">Error loading products. Please check your connection.</div>';
+  }
+}
+
+function displayProducts(products) {
+  const grid = document.getElementById('productsGrid');
+  
+  if (!products || products.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">🔍</div>
+        <div>No furniture products found</div>
+        <div style="font-size: 14px; margin-top: 10px;">Try a different search term</div>
+      </div>
+    `;
+    return;
+  }
+  
+  let html = '';
+  products.forEach(product => {
+    const imageUrl = product.Photo ? product.Photo[0].download_url : 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200"><rect width="300" height="200" fill="%23667eea"/><text x="150" y="100" font-family="Arial" font-size="20" fill="white" text-anchor="middle" dominant-baseline="middle">${product.Category || "Furniture"}</text></svg>';
+    
+    const stock = product.Quantity || 0;
+    let stockClass = 'product-stock';
+    let stockText = `Stock: ${stock}`;
+    
+    if (stock === 0) {
+      stockClass = 'out-of-stock';
+      stockText = 'Out of Stock';
+    } else if (stock <= 5) {
+      stockClass = 'low-stock';
+      stockText = `Low Stock: ${stock}`;
+    }
+    
+    const price = parseFloat(product.Selling_Price || product.Cost_Price || 0);
+    
+    html += `
+      <div class="product-card" onclick="addToCart('${product.ID || product.id}')">
+        <img src="${imageUrl}" alt="${product.Product_Name}" class="product-image">
+        <div class="product-name">${product.Product_Name}</div>
+        <div class="product-details">
+          SKU: ${product.SKU || 'N/A'}<br>
+          Category: ${product.Category || 'Furniture'}<br>
+          ${product.Material ? 'Material: ' + product.Material + '<br>' : ''}
+          ${product.Dimensions ? 'Size: ' + product.Dimensions : ''}
+        </div>
+        <div class="product-price">${CONFIG.CURRENCY} ${price.toFixed(2)}</div>
+        <div class="${stockClass}">${stockText}</div>
+        <button class="btn btn-primary" style="margin-top: 10px;" 
+                onclick="event.stopPropagation(); addToCart('${product.ID || product.id}')"
+                ${stock === 0 ? 'disabled style="opacity: 0.5;"' : ''}>
+          ➕ Add to Cart
+        </button>
+      </div>
+    `;
+  });
+  
+  grid.innerHTML = html;
+}
+
+function searchProducts() {
+  const searchTerm = document.getElementById('searchInput').value;
+  loadProducts(searchTerm);
+}
+
+// ============================================
+// CART FUNCTIONS
+// ============================================
+async function addToCart(productId) {
+  try {
+    // Find product in cache
+    const product = productsCache.find(p => (p.ID || p.id) === productId);
+    if (!product) {
+      alert('Product not found!');
+      return;
+    }
+    
+    // Check stock
+    const stock = product.Quantity || 0;
+    if (stock <= 0) {
+      alert('This item is out of stock!');
+      return;
+    }
+    
+    // Check if already in cart
+    const existingItem = currentCart.find(item => item.productId === productId);
+    
+    if (existingItem) {
+      // Check if we have enough stock
+      if (existingItem.quantity >= stock) {
+        alert(`Only ${stock} items available in stock!`);
+        return;
+      }
+      existingItem.quantity++;
+    } else {
+      const price = parseFloat(product.Selling_Price || product.Cost_Price || 0);
+      
+      currentCart.push({
+        productId: product.ID || product.id,
+        name: product.Product_Name,
+        sku: product.SKU,
+        price: price,
+        quantity: 1,
+        image: product.Photo ? product.Photo[0].download_url : null,
+        stock: stock,
+        category: product.Category,
+        material: product.Material
+      });
+    }
+    
+    updateCartDisplay();
+    
+    // Save to Zoho Cart form
+    await saveCartToDatabase();
+    
+  } catch (error) {
+    console.error('Error adding to cart:', error);
+    alert('Error adding product to cart');
+  }
+}
+
+function removeFromCart(productId) {
+  currentCart = currentCart.filter(item => item.productId !== productId);
+  updateCartDisplay();
+  saveCartToDatabase();
+}
+
+function updateQuantity(productId, change) {
+  const item = currentCart.find(item => item.productId === productId);
+  if (!item) return;
+  
+  const newQuantity = item.quantity + change;
+  if (newQuantity < 1) {
+    removeFromCart(productId);
+    return;
+  }
+  
+  // Check stock
+  if (newQuantity > item.stock) {
+    alert(`Only ${item.stock} items available in stock!`);
+    return;
+  }
+  
+  item.quantity = newQuantity;
+  updateCartDisplay();
+  saveCartToDatabase();
+}
+
+function updateCartDisplay() {
+  const cartItemsDiv = document.getElementById('cartItems');
+  const subtotalEl = document.getElementById('subtotal');
+  const taxEl = document.getElementById('tax');
+  const totalEl = document.getElementById('total');
+  
+  if (currentCart.length === 0) {
+    cartItemsDiv.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">🛒</div>
+        <div>Your cart is empty</div>
+        <div style="font-size: 14px; margin-top: 10px;">Add products from the left panel</div>
+      </div>
+    `;
+    subtotalEl.textContent = `${CONFIG.CURRENCY} 0.00`;
+    taxEl.textContent = `${CONFIG.CURRENCY} 0.00`;
+    totalEl.textContent = `${CONFIG.CURRENCY} 0.00`;
+    return;
+  }
+  
+  // Calculate totals
+  let subtotal = 0;
+  currentCart.forEach(item => {
+    subtotal += item.price * item.quantity;
+  });
+  
+  const tax = subtotal * CONFIG.TAX_RATE;
+  const total = subtotal + tax;
+  
+  // Update totals display
+  subtotalEl.textContent = `${CONFIG.CURRENCY} ${subtotal.toFixed(2)}`;
+  taxEl.textContent = `${CONFIG.CURRENCY} ${tax.toFixed(2)}`;
+  totalEl.textContent = `${CONFIG.CURRENCY} ${total.toFixed(2)}`;
+  
+  // Update cart items
+  let html = '';
+  currentCart.forEach(item => {
+    const itemTotal = item.price * item.quantity;
+    const imageUrl = item.image || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23f1f5f9"/><text x="50" y="50" font-family="Arial" font-size="14" fill="%2364748b" text-anchor="middle" dominant-baseline="middle">🪑</text></svg>';
+    
+    html += `
+      <div class="cart-item">
+        <img src="${imageUrl}" alt="${item.name}" class="cart-item-image">
+        <div class="cart-item-details">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-price">
+            ${CONFIG.CURRENCY} ${item.price.toFixed(2)} × ${item.quantity} = ${CONFIG.CURRENCY} ${itemTotal.toFixed(2)}
+          </div>
+          <div style="font-size: 12px; color: #94a3b8; margin-top: 3px;">
+            ${item.category ? item.category + ' • ' : ''}${item.material || ''}
+          </div>
+        </div>
+        <div class="quantity-controls">
+          <button class="qty-btn" onclick="updateQuantity('${item.productId}', -1)">-</button>
+          <span class="qty-display">${item.quantity}</span>
+          <button class="qty-btn" onclick="updateQuantity('${item.productId}', 1)">+</button>
+        </div>
+        <button class="remove-btn" onclick="removeFromCart('${item.productId}')" title="Remove item">✕</button>
+      </div>
+    `;
+  });
+  
+  cartItemsDiv.innerHTML = html;
+}
+
+function clearCart() {
+  if (currentCart.length === 0) return;
+  
+  if (confirm('Are you sure you want to clear all items from the cart?')) {
+    currentCart = [];
+    updateCartDisplay();
+    clearCartFromDatabase();
+  }
+}
+
+// ============================================
+// CHECKOUT FUNCTIONS
+// ============================================
+function openCheckoutModal() {
+  if (currentCart.length === 0) {
+    alert('Cart is empty! Add some furniture products first.');
+    return;
+  }
+  
+  if (!currentCashier) {
+    alert('Please open a cashier session first!');
+    return;
+  }
+  
+  // Update modal totals
+  const subtotal = currentCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const tax = subtotal * CONFIG.TAX_RATE;
+  const total = subtotal + tax;
+  
+  document.getElementById('modalSubtotal').textContent = `${CONFIG.CURRENCY} ${subtotal.toFixed(2)}`;
+  document.getElementById('modalTax').textContent = `${CONFIG.CURRENCY} ${tax.toFixed(2)}`;
+  document.getElementById('modalTotal').textContent = `${CONFIG.CURRENCY} ${total.toFixed(2)}`;
+  
+  // Set default payment amount
+  document.getElementById('amountPaid').value = total.toFixed(2);
+  calculateChange();
+  
+  // Show modal
+  document.getElementById('checkoutModal').style.display = 'flex';
+}
+
+function closeCheckoutModal() {
+  document.getElementById('checkoutModal').style.display = 'none';
+}
+
+function selectPayment(method) {
+  selectedPaymentMethod = method;
+  
+  // Update UI
+  document.querySelectorAll('.payment-option').forEach(el => {
+    el.classList.remove('selected');
+  });
+  event.target.classList.add('selected');
+  
+  // Show/hide mixed payment section
+  document.getElementById('mixedPaymentSection').style.display = 
+    method === 'Mixed' ? 'block' : 'none';
+}
+
+function calculateChange() {
+  const amountPaid = parseFloat(document.getElementById('amountPaid').value) || 0;
+  const total = parseFloat(document.getElementById('modalTotal').textContent.replace(/[^0-9.]/g, ''));
+  const change = amountPaid - total;
+  
+  const changeEl = document.getElementById('changeAmount');
+  if (change > 0) {
+    changeEl.innerHTML = `💰 <strong>Change to return:</strong> ${CONFIG.CURRENCY} ${change.toFixed(2)}`;
+    changeEl.style.color = '#065f46';
+    changeEl.style.background = '#d1fae5';
+    changeEl.style.border = '2px solid #a7f3d0';
+  } else if (change < 0) {
+    changeEl.innerHTML = `⚠️ <strong>Balance due:</strong> ${CONFIG.CURRENCY} ${Math.abs(change).toFixed(2)}`;
+    changeEl.style.color = '#991b1b';
+    changeEl.style.background = '#fee2e2';
+    changeEl.style.border = '2px solid #fca5a5';
+  } else {
+    changeEl.innerHTML = `✅ <strong>Exact amount paid</strong>`;
+    changeEl.style.color = '#1e40af';
+    changeEl.style.background = '#dbeafe';
+    changeEl.style.border = '2px solid #93c5fd';
+  }
+}
+
+async function processCheckout() {
+  try {
+    const customerName = document.getElementById('customerName').value || 'Walk-in Customer';
+    const customerPhone = document.getElementById('customerPhone').value;
+    const customerAddress = document.getElementById('customerAddress').value;
+    const amountPaid = parseFloat(document.getElementById('amountPaid').value) || 0;
+    
+    const subtotal = currentCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const tax = subtotal * CONFIG.TAX_RATE;
+    const total = subtotal + tax;
+    
+    // Validate payment
+    if (amountPaid < total && selectedPaymentMethod !== 'Mixed') {
+      alert(`Amount paid (${CONFIG.CURRENCY} ${amountPaid.toFixed(2)}) is less than total (${CONFIG.CURRENCY} ${total.toFixed(2)})`);
+      return;
+    }
+    
+    // Validate mixed payment
+    if (selectedPaymentMethod === 'Mixed') {
+      const cashAmount = parseFloat(document.getElementById('cashAmount').value) || 0;
+      const cardAmount = parseFloat(document.getElementById('cardAmount').value) || 0;
+      const mixedTotal = cashAmount + cardAmount;
+      
+      if (Math.abs(mixedTotal - total) > 0.01) {
+        alert(`Mixed payment total (${CONFIG.CURRENCY} ${mixedTotal.toFixed(2)}) must equal sale total (${CONFIG.CURRENCY} ${total.toFixed(2)})`);
+        return;
+      }
+    }
+    
+    // 1. Create Sales record (simulated Zoho API call)
+    const saleData = {
+      Customer: customerName,
+      Subtotal: subtotal,
+      Tax: tax,
+      Total: total,
+      Payment_Mode: selectedPaymentMethod,
+      Amount_Paid: amountPaid,
+      Change_Returned: Math.max(0, amountPaid - total),
+      Cashier: currentCashier,
+      Invoice_Date: new Date().toISOString(),
+      Customer_Phone: customerPhone,
+      Delivery_Address: customerAddress
+    };
+    
+    const saleRecord = await simulateZohoCreateRecord(CONFIG.FORMS.SALES, saleData);
+    
+    // 2. Create Sales Items records
+    for (const item of currentCart) {
+      const salesItemData = {
+        Invoice: saleRecord.id,
+        Product: item.productId,
+        Quantity: item.quantity,
+        Unit_Price: item.price,
+        Line_Total: item.price * item.quantity
+      };
+      
+      await simulateZohoCreateRecord(CONFIG.FORMS.SALES_ITEMS, salesItemData);
+      
+      // 3. Update product stock
+      await updateProductStock(item.productId, item.quantity);
+    }
+    
+    // 4. Clear cart
+    currentCart = [];
+    updateCartDisplay();
+    await clearCartFromDatabase();
+    
+    // 5. Generate receipt
+    generateReceipt(saleRecord, saleData);
+    closeCheckoutModal();
+    
+    // Show success message
+    alert(`✅ Sale completed successfully!\nInvoice #: ${saleRecord.Invoice_Number || 'INV-' + Date.now()}\nTotal: ${CONFIG.CURRENCY} ${total.toFixed(2)}`);
+    
+  } catch (error) {
+    console.error('Error processing checkout:', error);
+    alert('❌ Error processing sale. Please try again.');
+  }
+}
+
+// ============================================
+// RECEIPT FUNCTIONS
+// ============================================
+function generateReceipt(saleRecord, saleData) {
+  const receiptDiv = document.getElementById('receiptContent');
+  const now = new Date();
+  const invoiceNumber = saleRecord.Invoice_Number || 'INV-' + Date.now().toString().slice(-6);
+  
+  let itemsHtml = '';
+  currentCart.forEach(item => {
+    itemsHtml += `
+      <div class="receipt-item">
+        <span>${item.name} (${item.quantity} × ${CONFIG.CURRENCY}${item.price.toFixed(2)})</span>
+        <span>${CONFIG.CURRENCY} ${(item.price * item.quantity).toFixed(2)}</span>
+      </div>
+    `;
+  });
+  
+  const receiptHtml = `
+    <div class="receipt-header">
+      <div class="receipt-title">${CONFIG.COMPANY_INFO.name}</div>
+      <div>${CONFIG.COMPANY_INFO.address}</div>
+      <div>Tel: ${CONFIG.COMPANY_INFO.phone} • Email: ${CONFIG.COMPANY_INFO.email}</div>
+      <div>Business ID: ${CONFIG.COMPANY_INFO.businessId} • VAT: ${CONFIG.COMPANY_INFO.vatNumber}</div>
+      <div>================================</div>
+    </div>
+    
+    <div style="text-align: center; margin: 10px 0;">
+      <strong>SALES INVOICE</strong><br>
+      Invoice #: ${invoiceNumber}<br>
+      Date: ${now.toLocaleDateString('en-MU')}<br>
+      Time: ${now.toLocaleTimeString('en-MU', {hour: '2-digit', minute:'2-digit'})}<br>
+      Cashier: ${saleData.Cashier}
+    </div>
+    
+    <div>================================</div>
+    
+    <div class="receipt-items">
+      ${itemsHtml}
+    </div>
+    
+    <div class="receipt-divider"></div>
+    
+    <div class="receipt-item">
+      <span>Subtotal:</span>
+      <span>${CONFIG.CURRENCY} ${saleData.Subtotal.toFixed(2)}</span>
+    </div>
+    <div class="receipt-item">
+      <span>VAT (15%):</span>
+      <span>${CONFIG.CURRENCY} ${saleData.Tax.toFixed(2)}</span>
+    </div>
+    <div class="receipt-item receipt-total">
+      <span>TOTAL:</span>
+      <span>${CONFIG.CURRENCY} ${saleData.Total.toFixed(2)}</span>
+    </div>
+    
+    <div class="receipt-divider"></div>
+    
+    <div style="margin-top: 15px;">
+      <div><strong>Payment Details:</strong></div>
+      <div>Method: ${saleData.Payment_Mode}</div>
+      <div>Amount Paid: ${CONFIG.CURRENCY} ${saleData.Amount_Paid.toFixed(2)}</div>
+      ${saleData.Change_Returned > 0 ? `<div>Change: ${CONFIG.CURRENCY} ${saleData.Change_Returned.toFixed(2)}</div>` : ''}
+    </div>
+    
+    <div style="margin-top: 15px; text-align: center;">
+      <div>Thank you for your purchase!</div>
+      <div>Goods sold are not returnable unless defective</div>
+      <div>Delivery: 3-5 working days</div>
+      <div>** This is a computer generated receipt **</div>
+    </div>
+  `;
+  
+  receiptDiv.innerHTML = receiptHtml;
+  
+  // Show receipt modal
+  document.getElementById('receiptModal').style.display = 'flex';
+}
+
+function printReceipt() {
+  const receiptContent = document.getElementById('receiptContent').innerHTML;
+  const printWindow = window.open('', '_blank');
+  printWindow.document.write(`
+    <html>
+      <head>
+        <title>Receipt - ${CONFIG.COMPANY_INFO.name}</title>
+        <style>
+          body { font-family: 'Courier New', monospace; padding: 20px; }
+          .receipt { max-width: 400px; margin: 0 auto; }
+        </style>
+      </head>
+      <body>
+        <div class="receipt">${receiptContent}</div>
+        <script>
+          window.onload = function() {
+            window.print();
+            setTimeout(function() { window.close(); }, 1000);
+          }
+        <\/script>
+      </body>
+    </html>
+  `);
+  printWindow.document.close();
+}
+
+function closeReceiptModal() {
+  document.getElementById('receiptModal').style.display = 'none';
+}
+
+function sendReceiptSMS() {
+  const phone = document.getElementById('customerPhone').value;
+  if (!phone) {
+    alert('Please enter customer phone number to send SMS');
+    return;
+  }
+  
+  // In a real implementation, this would call a Zoho Deluge function
+  // to send SMS via Mauritius SMS gateway
+  alert(`SMS receipt would be sent to ${phone} in production.`);
+}
+
+// ============================================
+// SESSION MANAGEMENT
+// ============================================
+function openSession() {
+  const cashierName = prompt('Enter cashier name:');
+  if (!cashierName) return;
+  
+  const sessionId = 'SESS-' + Date.now().toString().slice(-8);
+  currentSession = sessionId;
+  currentCashier = cashierName;
+  
+  // Save to localStorage
+  const sessionData = {
+    id: sessionId,
+    cashier: cashierName,
+    opened: new Date().toISOString()
+  };
+  localStorage.setItem('mauritius_pos_session', JSON.stringify(sessionData));
+  
+  document.getElementById('cashierInfo').textContent = 
+    `Cashier: ${cashierName} • Session: ${sessionId}`;
+  
+  alert(`Session ${sessionId} opened for ${cashierName}`);
+}
+
+// ============================================
+// BARCODE SCANNING
+// ============================================
+function toggleScanner() {
+  const scannerContainer = document.getElementById('scannerContainer');
+  if (scannerContainer.style.display === 'block') {
+    stopScanner();
+    scannerContainer.style.display = 'none';
+  } else {
+    scannerContainer.style.display = 'block';
+    startScanner();
+  }
+}
+
+function startScanner() {
+  if (typeof Quagga === 'undefined') {
+    alert('Barcode scanner library not loaded. Please check your internet connection.');
+    return;
+  }
+  
+  Quagga.init({
+    inputStream: {
+      name: "Live",
+      type: "LiveStream",
+      target: document.querySelector('#barcode-preview'),
+      constraints: {
+        facingMode: "environment"
+      }
+    },
+    decoder: {
+      readers: ["code_128_reader", "ean_reader", "ean_8_reader", "upc_reader", "upc_e_reader"]
+    }
+  }, function(err) {
+    if (err) {
+      console.error('Scanner initialization failed:', err);
+      alert('Failed to start scanner: ' + err);
+      return;
+    }
+    Quagga.start();
+  });
+  
+  Quagga.onDetected(async function(result) {
+    const barcode = result.codeResult.code;
+    Quagga.stop();
+    document.getElementById('scannerContainer').style.display = 'none';
+    
+    // Find product by SKU/barcode
+    const product = productsCache.find(p => p.SKU === barcode);
+    if (product) {
+      addToCart(product.ID || product.id);
+    } else {
+      const searchAgain = confirm(`Product with barcode ${barcode} not found. Search for it?`);
+      if (searchAgain) {
+        document.getElementById('searchInput').value = barcode;
+        searchProducts();
+      }
+    }
+  });
+}
+
+function stopScanner() {
+  try {
+    Quagga.stop();
+    Quagga.offDetected();
+  } catch (e) {
+    console.error('Error stopping scanner:', e);
+  }
+}
+
+function manualBarcodeEntry() {
+  const barcode = prompt('Enter barcode number manually:');
+  if (barcode) {
+    const product = productsCache.find(p => p.SKU === barcode);
+    if (product) {
+      addToCart(product.ID || product.id);
+    } else {
+      alert(`No product found with barcode: ${barcode}`);
+    }
+  }
+}
+
+// ============================================
+// QUICK ACTIONS
+// ============================================
+function viewLowStock() {
+  const lowStockProducts = productsCache.filter(p => (p.Quantity || 0) <= 5);
+  if (lowStockProducts.length === 0) {
+    alert('No low stock items found.');
+    return;
+  }
+  
+  let message = `📉 Low Stock Items (${lowStockProducts.length}):\n\n`;
+  lowStockProducts.forEach((p, i) => {
+    message += `${i+1}. ${p.Product_Name} - Stock: ${p.Quantity || 0} (SKU: ${p.SKU})\n`;
+  });
+  
+  alert(message);
+}
+
+function viewReports() {
+  alert('📊 Daily reports feature would show:\n• Today\'s sales\n• Top selling items\n• Cashier performance\n• Inventory status\n\nThis would connect to Zoho Analytics in production.');
+}
+
+function addCustomer() {
+  alert('👥 Customer management would open a form to:\n• Add new customers\n• View customer history\n• Manage loyalty points\n\nConnect this to your Customers form.');
+}
+
+function viewTransactions() {
+  alert('💰 Today\'s transactions would show all sales for the current day.\n\nConnect this to your Sales form with date filtering.');
+}
+
+function printQuote() {
+  if (currentCart.length === 0) {
+    alert('Cart is empty! Add items to create a quote.');
+    return;
+  }
+  
+  const quoteNumber = 'QUOTE-' + Date.now().toString().slice(-6);
+  const now = new Date();
+  
+  let itemsHtml = '';
+  let subtotal = 0;
+  currentCart.forEach(item => {
+    const itemTotal = item.price * item.quantity;
+    subtotal += itemTotal;
+    itemsHtml += `
+      <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+        <span>${item.name} (${item.quantity} × ${CONFIG.CURRENCY}${item.price.toFixed(2)})</span>
+        <span>${CONFIG.CURRENCY} ${itemTotal.toFixed(2)}</span>
+      </div>
+    `;
+  });
+  
+  const tax = subtotal * CONFIG.TAX_RATE;
+  const total = subtotal + tax;
+  
+  const quoteWindow = window.open('', '_blank');
+  quoteWindow.document.write(`
+    <html>
+      <head>
+        <title>Quote ${quoteNumber}</title>
+        <style>
+          body { font-family: Arial, sans-serif; padding: 30px; max-width: 800px; margin: 0 auto; }
+          .header { text-align: center; margin-bottom: 30px; }
+          .quote-title { font-size: 28px; font-weight: bold; color: #2c3e50; }
+          .company-info { color: #666; margin-top: 10px; }
+          .section { margin: 25px 0; }
+          .total-row { border-top: 2px solid #333; padding-top: 10px; margin-top: 10px; font-weight: bold; }
+          .footer { margin-top: 40px; color: #666; font-size: 14px; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <div class="quote-title">QUOTATION</div>
+          <div class="company-info">
+            ${CONFIG.COMPANY_INFO.name}<br>
+            ${CONFIG.COMPANY_INFO.address}<br>
+            Tel: ${CONFIG.COMPANY_INFO.phone} | Email: ${CONFIG.COMPANY_INFO.email}
+          </div>
+        </div>
+        
+        <div class="section">
+          <div><strong>Quote #:</strong> ${quoteNumber}</div>
+          <div><strong>Date:</strong> ${now.toLocaleDateString('en-MU')}</div>
+          <div><strong>Valid Until:</strong> ${new Date(now.getTime() + 30*24*60*60*1000).toLocaleDateString('en-MU')}</div>
+          <div><strong>Prepared By:</strong> ${currentCashier || 'Sales Staff'}</div>
+        </div>
+        
+        <div class="section">
+          <h3>Items Quoted:</h3>
+          ${itemsHtml}
+        </div>
+        
+        <div class="section">
+          <div style="display: flex; justify-content: space-between;">
+            <span>Subtotal:</span>
+            <span>${CONFIG.CURRENCY} ${subtotal.toFixed(2)}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>VAT (15%):</span>
+            <span>${CONFIG.CURRENCY} ${tax.toFixed(2)}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;" class="total-row">
+            <span>TOTAL:</span>
+            <span>${CONFIG.CURRENCY} ${total.toFixed(2)}</span>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p><strong>Terms & Conditions:</strong></p>
+          <ul>
+            <li>Prices are in Mauritian Rupees (Rs)</li>
+            <li>Quote valid for 30 days from date of issue</li>
+            <li>Delivery time: 3-5 working days after order confirmation</li>
+            <li>Payment: 50% advance, 50% on delivery</li>
+            <li>Prices include VAT at 15%</li>
+            <li>Installation charges extra if applicable</li>
+          </ul>
+          <p style="text-align: center; margin-top: 40px;">
+            Thank you for your interest in our furniture products!<br>
+            For any queries, please contact ${CONFIG.COMPANY_INFO.phone}
+          </p>
+        </div>
+        
+        <script>
+          window.onload = function() {
+            window.print();
+          }
+        <\/script>
+      </body>
+    </html>
+  `);
+  quoteWindow.document.close();
+}
+
+// ============================================
+// DATABASE SIMULATION FUNCTIONS
+// (Replace with actual Zoho Creator API calls)
+// ============================================
+async function simulateZohoGetRecords(formName, criteria) {
+  // This simulates Zoho Creator API response
+  // Replace with actual: zoho.creator.getRecords(CONFIG.APP_NAME, formName, criteria, ...)
+  
+  // Sample furniture products for Mauritius
+  return [
+    {
+      ID: "1",
+      Product_Name: "King Size Bed - Mahogany",
+      SKU: "BED-KS-MH01",
+      Cost_Price: 18500,
+      Selling_Price: 25900,
+      Quantity: 12,
+      Category: "Beds",
+      Photo: [{ download_url: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=400&h=300&fit=crop" }],
+      Material: "Solid Mahogany",
+      Dimensions: "198cm x 183cm"
+    },
+    {
+      ID: "2",
+      Product_Name: "L-Shaped Sofa - Velvet",
+      SKU: "SOFA-L-VL02",
+      Cost_Price: 32500,
+      Selling_Price: 45900,
+      Quantity: 8,
+      Category: "Sofas",
+      Photo: [{ download_url: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=300&fit=crop" }],
+      Material: "Velvet Fabric",
+      Dimensions: "280cm x 220cm"
+    },
+    {
+      ID: "3",
+      Product_Name: "Dining Table - Teak Wood",
+      SKU: "DTABLE-TK03",
+      Cost_Price: 21500,
+      Selling_Price: 29900,
+      Quantity: 15,
+      Category: "Dining",
+      Photo: [{ download_url: "https://5.imimg.com/data5/SELLER/Default/2024/8/439681105/SD/AT/BS/152795061/teak-wood-dining-table-1000x1000.jpg" }],
+      Material: "Teak Wood",
+      Dimensions: "180cm x 90cm"
+    },
+    {
+      ID: "4",
+      Product_Name: "Office Chair - Executive",
+      SKU: "CHAIR-OE04",
+      Cost_Price: 8500,
+      Selling_Price: 12900,
+      Quantity: 3,
+      Category: "Chairs",
+      Photo: [{ download_url: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=300&fit=crop" }],
+      Material: "Leather",
+      Dimensions: "65cm x 65cm"
+    },
+    {
+      ID: "5",
+      Product_Name: "Wardrobe - 3 Door",
+      SKU: "WARD-3D05",
+      Cost_Price: 28900,
+      Selling_Price: 39900,
+      Quantity: 6,
+      Category: "Storage",
+      Photo: [{ download_url: "https://images.unsplash.com/photo-1595428774223-ef52624120d2?w=400&h=300&fit=crop" }],
+      Material: "Engineered Wood",
+      Dimensions: "200cm x 180cm x 60cm"
+    },
+    {
+      ID: "6",
+      Product_Name: "Coffee Table - Glass Top",
+      SKU: "CTABLE-GL06",
+      Cost_Price: 6500,
+      Selling_Price: 8900,
+      Quantity: 22,
+      Category: "Tables",
+      Photo: [{ download_url: "https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?w=400&h=300&fit=crop" }],
+      Material: "Glass & Metal",
+      Dimensions: "120cm x 60cm"
+    },
+    {
+      ID: "7",
+      Product_Name: "Bookshelf - 5 Tier",
+      SKU: "SHELF-5T07",
+      Cost_Price: 12500,
+      Selling_Price: 17900,
+      Quantity: 9,
+      Category: "Storage",
+      Photo: [{ download_url: "https://images.unsplash.com/photo-1499933374294-4584851497cc?w=400&h=300&fit=crop" }],
+      Material: "Pine Wood",
+      Dimensions: "180cm x 80cm x 30cm"
+    },
+    {
+      ID: "8",
+      Product_Name: "TV Unit - Modern",
+      SKU: "TVUNIT-MD08",
+      Cost_Price: 14500,
+      Selling_Price: 20900,
+      Quantity: 11,
+      Category: "Entertainment",
+      Photo: [{ download_url: "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=400&h=300&fit=crop" }],
+      Material: "MDF & Laminate",
+      Dimensions: "200cm x 45cm x 60cm"
+    }
+  ];
+}
+
+async function simulateZohoCreateRecord(formName, data) {
+  // This simulates Zoho Creator API response
+  // Replace with actual: zoho.creator.createRecord(CONFIG.APP_NAME, formName, data)
+  
+  return {
+    id: "REC" + Date.now(),
+    Invoice_Number: "INV-" + Math.floor(100000 + Math.random() * 900000),
+    ...data
+  };
+}
+
+async function updateProductStock(productId, quantitySold) {
+  // Simulate updating product stock in Zoho
+  // Replace with actual: zoho.creator.updateRecord(CONFIG.APP_NAME, CONFIG.FORMS.PRODUCTS, productId, { Quantity: newQty })
+  console.log(`Updating stock for ${productId}: sold ${quantitySold} units`);
+  return true;
+}
+
+async function saveCartToDatabase() {
+  // Simulate saving cart to Zoho
+  if (!currentSession) return;
+  
+  try {
+    await clearCartFromDatabase();
+    
+    for (const item of currentCart) {
+      await simulateZohoCreateRecord(CONFIG.FORMS.CART, {
+        Product: item.productId,
+        Quantity: item.quantity,
+        Unit_Price: item.price,
+        Total: item.price * item.quantity,
+        Session_ID: currentSession
+      });
+    }
+  } catch (error) {
+    console.error('Error saving cart:', error);
+  }
+}
+
+async function clearCartFromDatabase() {
+  // Simulate clearing cart from Zoho
+  if (!currentSession) return;
+  console.log(`Clearing cart for session: ${currentSession}`);
+  return true;
+}
+
+// ============================================
+// EVENT LISTENERS
+// ============================================
+document.getElementById('searchInput').addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') {
+    searchProducts();
+  }
+});
+
+// Add amount paid listener for live calculation
+document.getElementById('amountPaid').addEventListener('input', calculateChange);
+
+// Initialize payment method selection
+document.querySelectorAll('.payment-option')[0].classList.add('selected');
+</script>
+</body>
+</html>
