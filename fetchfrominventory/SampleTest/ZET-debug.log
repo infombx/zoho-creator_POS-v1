@@ -1,0 +1,69 @@
+[error] [2025-12-01T06:46:15.177Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-01T06:46:15.184Z] :  ==> app\ZET-debug.log
+[info] [2025-12-01T06:46:15.186Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-01T06:46:37.164Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-01T06:46:37.172Z] :  ==> app\ZET-debug.log
+[info] [2025-12-01T06:46:37.173Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-01T06:46:37.194Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-01T06:46:37.195Z] :  ==> app\ZET-debug.log
+[info] [2025-12-01T06:46:37.198Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-01T07:42:07.398Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-01T07:42:07.405Z] :  ==> app\ZET-debug.log
+[info] [2025-12-01T07:42:07.407Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-01T07:42:12.743Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-01T07:42:12.748Z] :  ==> app\ZET-debug.log
+[info] [2025-12-01T07:42:12.749Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-01T07:42:12.763Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-01T07:42:12.765Z] :  ==> app\ZET-debug.log
+[info] [2025-12-01T07:42:12.766Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-01T07:49:40.792Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-01T07:49:40.795Z] :  ==> app\ZET-debug.log
+[info] [2025-12-01T07:49:40.796Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-01T07:49:46.999Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-01T07:49:47.003Z] :  ==> app\ZET-debug.log
+[info] [2025-12-01T07:49:47.004Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-01T07:49:47.013Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-01T07:49:47.014Z] :  ==> app\ZET-debug.log
+[info] [2025-12-01T07:49:47.015Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-01T08:02:43.673Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-01T08:02:43.676Z] :  ==> app\ZET-debug.log
+[info] [2025-12-01T08:02:43.677Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-01T08:02:43.687Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-01T08:02:43.688Z] :  ==> app\ZET-debug.log
+[info] [2025-12-01T08:02:43.689Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-01T08:02:56.460Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-01T08:02:56.463Z] :  ==> app\ZET-debug.log
+[info] [2025-12-01T08:02:56.464Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-01T08:03:00.297Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-01T08:03:00.301Z] :  ==> app\ZET-debug.log
+[info] [2025-12-01T08:03:00.301Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-01T08:03:00.313Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-01T08:03:00.314Z] :  ==> app\ZET-debug.log
+[info] [2025-12-01T08:03:00.316Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-12T10:28:53.480Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-12T10:28:53.484Z] :  ==> app\ZET-debug.log
+[info] [2025-12-12T10:28:53.485Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-12T10:28:57.310Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-12T10:28:57.313Z] :  ==> app\ZET-debug.log
+[info] [2025-12-12T10:28:57.314Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-12T10:28:57.325Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-12T10:28:57.326Z] :  ==> app\ZET-debug.log
+[info] [2025-12-12T10:28:57.328Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-12T12:46:31.623Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-12T12:46:31.631Z] :  ==> app\ZET-debug.log
+[info] [2025-12-12T12:46:31.633Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-12T12:46:38.170Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-12T12:46:38.179Z] :  ==> app\ZET-debug.log
+[info] [2025-12-12T12:46:38.181Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-12T12:46:38.220Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-12T12:46:38.237Z] :  ==> app\ZET-debug.log
+[info] [2025-12-12T12:46:38.259Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-12T12:52:40.518Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-12T12:52:40.526Z] :  ==> app\ZET-debug.log
+[info] [2025-12-12T12:52:40.527Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-12T12:52:45.148Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-12T12:52:45.155Z] :  ==> app\ZET-debug.log
+[info] [2025-12-12T12:52:45.156Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2025-12-12T12:52:45.178Z] : × Below file formats are not allowed in Sigma
+[info] [2025-12-12T12:52:45.181Z] :  ==> app\ZET-debug.log
+[info] [2025-12-12T12:52:45.184Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2

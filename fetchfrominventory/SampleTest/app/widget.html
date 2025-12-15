@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>POS Product List</title>
+
+<style>
+    body {
+        font-family: 'Inter', sans-serif;
+        background: #f5f7fa;
+        margin: 0;
+        padding: 20px;
+    }
+
+    .product-table {
+        width: 100%;
+        background: #fff;
+        padding: 20px;
+        border-radius: 16px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead {
+        font-weight: 600;
+        color: #555;
+        border-bottom: 1px solid #eee;
+    }
+
+    th, td {
+        padding: 18px 10px;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    tbody tr {
+        border-bottom: 1px solid #f1f1f1;
+    }
+
+    img.product-img {
+        width: 70px;
+        height: 70px;
+        border-radius: 10px;
+        object-fit: cover;
+    }
+
+    .details-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #222;
+    }
+
+    .details-sub {
+        font-size: 13px;
+        color: #777;
+    }
+
+    .badge {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 500;
+        display: inline-block;
+    }
+
+    .in-stock {
+        background: #d7ffe2;
+        color: #188a42;
+    }
+
+    .low-stock {
+        background: #ffe0e0;
+        color: #c92a2a;
+    }
+
+    .out-stock {
+        background: #eee;
+        color: #777;
+    }
+
+    .price {
+        font-weight: 600;
+        color: #222;
+    }
+
+    .add-btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 10px;
+        background: #333;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .disabled-btn {
+        background: #8ea4b8;
+        cursor: not-allowed;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="product-table">
+<table>
+    <thead>
+        <tr>
+            <th>Image</th>
+            <th>Product Details</th>
+            <th>Category</th>
+            <th>Stock</th>
+            <th>Price</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody id="product-body">
+        <!-- Filled dynamically -->
+    </tbody>
+</table>
+</div>
+
+<script src="https://js.zohocreator.com/sdk/v1/zoho.js"></script>
+<script>
+ZOHO.CREATOR.init().then(function () {
+    testConnection();
+});
+
+async function testConnection() {
+    document.body.innerHTML = "<h3>Testing connection...</h3>";
+
+    try {
+        let response = await ZOHO.CREATOR.invokeURL({
+            url: "https://www.zohoapis.com/inventory/v1/items?organization_id=859877194",
+            type: "GET",
+            connection: "inventory"
+        });
+
+        document.body.innerHTML = "<pre>" + JSON.stringify(response, null, 4) + "</pre>";
+    }
+    catch (e) {
+        document.body.innerHTML = "<h3 style='color:red'>Error:</h3><pre>" 
+            + JSON.stringify(e, null, 4) + "</pre>";
+    }
+}
+</script>
+
+
+</body>
+</html>

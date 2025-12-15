@@ -1,0 +1,205 @@
+/* Products List (Spreadsheet Style) */
+.products-list {
+    flex: 1;
+    background: white;
+    border-radius: 15px;
+    padding: 0;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Products List Header (Column Headers) */
+.products-header {
+    display: grid;
+    grid-template-columns: 80px 2fr 1fr 1fr 1fr 80px;
+    gap: 15px;
+    padding: 15px 20px;
+    background: #f8fafc;
+    border-bottom: 2px solid #e2e8f0;
+    font-weight: 700;
+    color: #2c3e50;
+    font-size: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.products-list-container {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+/* Product Row */
+.product-row {
+    display: grid;
+    grid-template-columns: 80px 2fr 1fr 1fr 1fr 80px;
+    gap: 15px;
+    padding: 15px 20px;
+    border-bottom: 1px solid #f1f5f9;
+    align-items: center;
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.product-row:hover {
+    background: #f8fafc;
+    border-left: 3px solid #ebb068;
+}
+
+.product-row:last-child {
+    border-bottom: none;
+}
+
+/* Product Image in Row */
+.product-row img {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 2px solid #e2e8f0;
+}
+
+/* Product Info in Row */
+.product-row-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.product-row-title {
+    font-weight: 700;
+    color: #2c3e50;
+    font-size: 15px;
+}
+
+.product-row-details {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+/* Stock Badge in Row */
+.product-stock-badge {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    min-width: 80px;
+    display: inline-block;
+}
+
+.stock-normal {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.stock-low {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.stock-out {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+/* Price in Row */
+.product-row-price {
+    font-weight: 700;
+    color: #00b09b;
+    font-size: 16px;
+}
+
+/* Add to Cart Button in Row */
+.product-row .add-to-cart-btn {
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #ebb068 0%, #4e3415 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 14px;
+}
+
+.product-row .add-to-cart-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(235, 176, 104, 0.3);
+}
+
+.product-row .add-to-cart-btn:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Loading and Empty States in List */
+.products-list .loading,
+.products-list .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 50px;
+    color: #64748b;
+    grid-column: 1 / -1;
+    text-align: center;
+}
+
+/* Responsive for Products List */
+@media (max-width: 1200px) {
+    .products-header {
+        grid-template-columns: 60px 1.5fr 1fr 1fr 1fr 70px;
+        font-size: 12px;
+        gap: 10px;
+        padding: 12px 15px;
+    }
+    
+    .product-row {
+        grid-template-columns: 60px 1.5fr 1fr 1fr 1fr 70px;
+        gap: 10px;
+        padding: 12px 15px;
+    }
+}
+
+@media (max-width: 768px) {
+    .products-header {
+        grid-template-columns: 50px 1fr 0.8fr 0.8fr 0.8fr 60px;
+        font-size: 11px;
+        gap: 8px;
+        padding: 10px 12px;
+    }
+    
+    .product-row {
+        grid-template-columns: 50px 1fr 0.8fr 0.8fr 0.8fr 60px;
+        gap: 8px;
+        padding: 10px 12px;
+    }
+    
+    .product-row img {
+        width: 45px;
+        height: 45px;
+    }
+    
+    .product-row-title {
+        font-size: 13px;
+    }
+    
+    .product-row-details {
+        font-size: 11px;
+    }
+    
+    .product-row-price {
+        font-size: 14px;
+    }
+    
+    .product-row .add-to-cart-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+}
