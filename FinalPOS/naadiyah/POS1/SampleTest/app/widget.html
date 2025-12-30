@@ -1,0 +1,766 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Furniture POS - Mauritius</title>
+    
+    <!-- Zoho Creator Widget SDK -->
+    <script src="https://js.zohostatic.com/creator/widgets/version/1.0/widgetsdk-min.js"></script>
+    
+    <!-- Keep all your other script tags -->
+    <script src="https://unpkg.com/quagga/dist/quagga.min.js"></script>
+    <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Left Panel: Products -->
+        <div class="left-panel">
+            <div class="header">
+                <div>
+                <div class="logo">
+                    <div class="logo-icon"><img src="logo.png"></div>
+                    
+                </div>
+            </div>                           
+                
+                <div class="search-container">
+                    <input type="text" 
+                           id="searchInput" 
+                           class="search-box" 
+                           placeholder="Search furniture, enter SKU, or scan barcode...">
+                    <button class="btn btn-primary" onclick="searchProducts()">
+                         Search
+                    </button>
+                </div>
+                
+               <!-- Update the cashier info section in header -->
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="toggleScanner()">
+                        📷 Scan Barcode
+                    </button>
+                    <button class="btn btn-warning" onclick="openCashierManagement()" id="cashierBtn">
+                        👤 Open Cashier
+                    </button>
+                    <button class="btn btn-success" onclick="openProductManagement()">
+                        📦 Manage Products
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Category Filter Bar -->
+            <div class="category-filter-container">
+                <div class="category-filter-title">
+                    <span> Filter by Category:</span>
+                </div>
+                <div class="category-filters" id="categoryFilters">
+                    <button class="category-filter-btn active" onclick="filterByCategory('All')">
+                         All Products <span class="count" id="allProductsCount"></span>
+                    </button>
+                    <button class="category-filter-btn" onclick="filterByCategory('Bed')">
+                         Beds <span class="count"></span>
+                    </button>
+                    <button class="category-filter-btn" onclick="filterByCategory('Table')">
+                         Tables <span class="count" ></span>
+                    </button>
+                    <button class="category-filter-btn" onclick="filterByCategory('Wardrobe')">
+                         Wardrobes <span class="count" ></span>
+                    </button>
+                    <button class="category-filter-btn" onclick="filterByCategory('TV Furniture')">
+                         TV Furniture <span class="count" ></span>
+                    </button>
+                    <button class="category-filter-btn" onclick="filterByCategory('Kitchen Furniture')">
+                         Kitchen <span class="count"></span>
+                    </button>
+                    <button class="category-filter-btn" onclick="filterByCategory('Doors')">
+                         Doors <span class="count"></span>
+                    </button>
+                    <button class="category-filter-btn" onclick="filterByCategory('Outdoor Furniture')">
+                         Outdoor <span class="count"></span>
+                    </button>
+                    <button class="category-filter-btn" onclick="filterByCategory('Office Furniture')">
+                         Office <span class="count" ></span>
+                    </button>
+                    <button class="category-filter-btn" onclick="filterByCategory('Sofa')">
+                         Sofas <span class="count" ></span>
+                    </button>
+                    <button class="category-filter-btn" onclick="filterByCategory('Chair')">
+                         Chairs <span class="count" ></span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Barcode Scanner -->
+            <div class="scanner-container" id="scannerContainer">
+                <div id="barcode-preview"></div>
+                <div style="margin-top: 5px; display: flex; gap: 5px;">
+                    <button class="btn btn-danger" onclick="stopScanner()">
+                        Stop Scanning
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Products List (Spreadsheet Style) -->
+            <div class="products-list" id="productsList">
+
+                <div class="products-list-container" id="productsListContainer">
+                    <div class="loading">Loading products...</div>
+                </div>
+            </div>
+
+        </div>
+        
+        <!-- Right Panel: Cart -->                                         
+        <div class="right-panel">
+            <div class="cart-container">
+                <div class="cart-headerr">
+                    <div>
+                        <div class="cart-title">🛒 Shopping Cart</div>
+                        <div class="cashier-info" id="cashierInfo">
+                            Cashier: Not signed in • Session: Not started
+                        </div>
+                    </div>
+                    <button class="btn btn-danger" onclick="clearCart()">
+                        🗑️ Clear Cart
+                    </button>
+                </div>
+                
+                <div class="cart-items" id="cartItems">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🛒</div>
+                        <div>Your cart is empty</div>
+                        <div style="font-size: 14px; margin-top: 10px;">Add products from the left panel</div>
+                    </div>
+                </div>
+                
+                <div class="cart-totals">
+                    <div class="total-row">
+                        <span class="total-label">Subtotal:</span>
+                        <span class="total-value" id="subtotal">Rs 0.00</span>
+                    </div>
+                    <div class="total-row">
+                        <span class="total-label">VAT (15%):</span>
+                        <span class="total-value" id="tax">Rs 0.00</span>
+                    </div>
+                    <div class="total-row grand-total"> 
+                        <span class="total-label">Total Amount:</span>
+                        <span class="total-value" id="total">Rs 0.00</span>
+                    </div>
+                </div>
+                
+                <div class="cart-actions">
+                    <button class="btn btn-primary" style="flex: 1;" onclick="openCheckoutModal()">
+                         Proceed to Checkout
+                    </button>
+                    <button class="btn btn-secondary" onclick="printQuote()">
+                         Print Quote
+                    </button>
+                </div>
+            </div>
+            
+            <div class="quick-actions">
+                <div class="actions-title">Quick Actions</div>              
+                <div class="action-buttons-grid">
+                    <button class="btn btn-secondary" onclick="openDailyReports()">
+                        📊 Daily Reports
+                    </button>
+                    <button class="btn btn-secondary" onclick="openCustomerManagement()">
+                        👥 Manage Customers
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>                                                     
+
+    <!-- Checkout Modal -->
+    <div class="modal-overlay" id="checkoutModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="modal-close-btn" onclick="closeCheckoutModal()">×</button>
+                <div class="modal-title">💳 Complete Purchase</div>
+                <div class="modal-subtitle">Finalize sale and generate invoice</div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Customer Information</label>
+                <input type="text" id="customerName" class="form-input" placeholder="Customer name">
+                <input type="tel" id="customerPhone" class="form-input" placeholder="Phone number" style="margin-top: 10px;">
+                <input type="text" id="customerAddress" class="form-input" placeholder="Delivery address (optional)" style="margin-top: 10px;">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Payment Method</label>
+                <div class="payment-method-grid">
+                    <div class="payment-option" onclick="selectPayment('Cash')">💵 Cash</div>
+                    <div class="payment-option" onclick="selectPayment('Card')">💳 Card</div>
+                    <div class="payment-option" onclick="selectPayment('Mauritius Bank')">🏦 Bank Transfer</div>
+                    <div class="payment-option" onclick="selectPayment('Mixed')">🔀 Mixed</div>
+                </div>
+            </div>
+            
+            <div id="mixedPaymentSection" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">Mixed Payment Details</label>
+                    <input type="number" id="cashAmount" class="form-input" placeholder="Cash amount (Rs)">
+                    <input type="number" id="cardAmount" class="form-input" placeholder="Card amount (Rs)" style="margin-top: 10px;">
+                    <input type="number" id="bankAmount" class="form-input" placeholder="Bank amount (Rs)" style="margin-top: 10px;">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Amount Paid (Rs)</label>
+                <input type="number" id="amountPaid" class="form-input" placeholder="Enter amount paid in Rs" 
+                       oninput="calculateChange()" value="0">
+                <div id="changeAmount" style="margin-top: 10px; font-weight: 700; font-size: 16px; padding: 10px; border-radius: 10px;"></div>
+            </div>
+            
+            <div class="order-summary">
+                <div style="font-weight: 700; margin-bottom: 10px; color: #2c3e50;">Order Summary</div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <span>Subtotal:</span>
+                    <span id="modalSubtotal">Rs 0.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <span>VAT (15%):</span>
+                    <span id="modalTax">Rs 0.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-weight: 700; color: #667eea;">
+                    <span>Total:</span>
+                    <span id="modalTotal">Rs 0.00</span>
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeCheckoutModal()">
+                    Cancel
+                </button>
+                <button class="btn btn-success" onclick="processCheckout()" style="min-width: 180px;">
+                    ✅ Complete Sale
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div class="modal-overlay" id="receiptModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="modal-close-btn" onclick="closeReceiptModal()">×</button>
+                <div class="modal-title">🧾 Sales Receipt</div>
+                <div class="modal-subtitle">Transaction completed successfully</div>
+            </div>
+            
+            <div class="receipt-container" id="receiptContent">
+                <!-- Receipt will be generated here -->
+            </div>
+            <div class="receipt-actions">
+                <button class="btn btn-primary" onclick="printReceipt()" style="margin-right: 10px;">
+                    🖨️ Print Receipt
+                </button>
+                <button class="btn btn-secondary" onclick="closeReceiptModal()">
+                    Close
+                </button>
+                <button class="btn btn-success" onclick="sendReceiptSMS()" style="margin-top: 10px;">
+                    📱 Send SMS Receipt
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Management Modal -->
+    <div class="modal-overlay" id="productManagementModal">
+        <div class="modal-content product-management-modal">
+            <div class="modal-header">
+                <button class="modal-close-btn" onclick="closeProductManagement()">×</button>
+                <div class="modal-title"> Product Management</div>
+                <div class="modal-subtitle">Manage your furniture inventory and products</div>
+            </div>
+            
+            <!-- Tabs -->
+            <div class="product-management-tabs">
+                <button class="product-tab active" onclick="switchProductTab('all-products')">📋 All Products</button>
+                <button class="product-tab" onclick="switchProductTab('add-product')">➕ Add New Product</button>
+                <button class="product-tab" onclick="switchProductTab('stock-management')">📊 Stock Management</button>
+                <button class="product-tab" onclick="switchProductTab('categories')">🏷️ Categories</button>
+                <button class="product-tab" onclick="switchProductTab('bulk-operations')">📦 Bulk Operations</button>
+                <button class="product-tab" onclick="switchProductTab('suppliers')">🤝 Suppliers</button>
+                <button class="product-tab" onclick="switchProductTab('analytics')">📈 Analytics</button>
+            </div>
+            
+            <!-- Search and Filter -->
+            <div class="search-filter-container" id="productSearchFilter" style="display: block;">
+                <div style="flex: 1;">
+                    <input type="text" 
+                           id="productSearchInput" 
+                           class="search-box" 
+                           placeholder="Search products by name, SKU, category..."
+                           onkeyup="searchProductsInManagement()">
+                </div>
+                <select class="filter-dropdown" id="categoryFilter" onchange="filterProductsByCategory()">
+                    <option value="">All Categories</option>
+                    <option value="Bed">Beds</option>
+                    <option value="Table">Tables</option>
+                    <option value="Wardrobe">Wardrobes</option>
+                    <option value="TV Furniture">TV Furniture</option>
+                    <option value="Kitchen Furniture">Kitchen Furniture</option>
+                    <option value="Doors">Doors</option>
+                    <option value="Outdoor Furniture">Outdoor Furniture</option>
+                    <option value="Office Furniture">Office Furniture</option>
+                    <option value="Sofa">Sofas</option>
+                    <option value="Chair">Chairs</option>
+                </select>
+                <select class="filter-dropdown" id="stockFilter" onchange="filterProductsByStock()">
+                    <option value="">All Stock Status</option>
+                    <option value="in-stock">In Stock</option>
+                    <option value="low-stock">Low Stock (< 5)</option>
+                    <option value="out-of-stock">Out of Stock</option>
+                </select>
+            </div>
+            
+            <!-- Tab Contents -->
+            <div class="tab-contents">
+                <!-- All Products Tab -->
+                <div class="product-tab-content active" id="all-products-tab">
+                    <div id="productsManagementGrid" class="products-management-grid">
+                        <!-- Products will be loaded here -->
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn-secondary" onclick="exportProductsToCSV()">
+                            📥 Export to CSV
+                        </button>
+                        <button class="btn btn-primary" onclick="refreshProductsList()">
+                            🔄 Refresh List
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Add Product Tab -->
+                <div class="product-tab-content" id="add-product-tab">
+                    <div class="product-form">
+                        <div class="form-group form-half-width">
+                            <label class="form-label">Product Name *</label>
+                            <input type="text" id="newProductName" class="form-input" placeholder="e.g., King Size Bed">
+                        </div>
+                        
+                        <div class="form-group form-half-width">
+                            <label class="form-label">SKU/Barcode</label>
+                            <input type="text" id="newProductSKU" class="form-input" placeholder="e.g., BED-KS-MH01">
+                            <button class="btn btn-secondary" onclick="toggleScanner()">
+                            📷 Scan Barcode
+                            </button>
+                            <div class="scanner-container" id="scannerContainer">
+                        <div id="barcode-preview"></div>
+                        <div style="margin-top: 5px; display: flex; gap: 5px;">
+                            <button class="btn btn-danger" onclick="stopScanner()">
+                                Stop Scanning
+                            </button>
+                        </div>
+            </div>
+
+                        </div>
+                        
+                        <div class="form-group form-half-width">
+                            <label class="form-label">Category *</label>
+                            <select id="newProductCategory" class="form-input">
+                                <option value="Bed">Bed</option>
+                                <option value="Table">Table</option>
+                                <option value="Wardrobe">Wardrobe</option>
+                                <option value="TV Furniture">TV Furniture</option>
+                                <option value="Kitchen Furniture">Kitchen Furniture</option>
+                                <option value="Doors">Doors</option>
+                                <option value="Outdoor Furniture">Outdoor Furniture</option>
+                                <option value="Office Furniture">Office Furniture</option>
+                                <option value="Sofa">Sofa</option>
+                                <option value="Chair">Chair</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group form-half-width">
+                            <label class="form-label">Material</label>
+                            <input type="text" id="newProductMaterial" class="form-input" placeholder="e.g., Mahogany Wood">
+                        </div>
+                        
+                        <div class="form-group form-full-width">
+                            <label class="form-label">Description</label>
+                            <textarea id="newProductDescription" class="form-input" rows="3" placeholder="Product description..."></textarea>
+                        </div>
+                        
+                        <div class="form-group form-half-width">
+                            <label class="form-label">Cost Price (Rs) *</label>
+                            <input type="number" id="newProductCostPrice" class="form-input" placeholder="0.00" step="0.01">
+                        </div>
+                        
+                        <div class="form-group form-half-width">
+                            <label class="form-label">Selling Price (Rs) *</label>
+                            <input type="number" id="newProductSellingPrice" class="form-input" placeholder="0.00" step="0.01">
+                        </div>
+                        
+                        <div class="form-group form-half-width">
+                            <label class="form-label">Initial Stock *</label>
+                            <input type="number" id="newProductStock" class="form-input" placeholder="0">
+                        </div>
+                        
+                        <div class="form-group form-half-width">
+                            <label class="form-label">Reorder Level</label>
+                            <input type="number" id="newProductReorderLevel" class="form-input" placeholder="5" value="5">
+                        </div>
+                        
+                        <div class="form-group form-full-width">
+                            <label class="form-label">Dimensions (Optional)</label>
+                            <input type="text" id="newProductDimensions" class="form-input" placeholder="e.g., 198cm x 183cm">
+                        </div>
+                        
+                        
+                    </div>
+                    
+                    <div class="modal-actions">
+                        <button class="btn btn-secondary" onclick="clearProductForm()">
+                            Clear Form
+                        </button>
+                        <button class="btn btn-success" onclick="saveNewProduct()">
+                            💾 Save Product
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Stock Management Tab -->
+                <div class="product-tab-content" id="stock-management-tab">
+                    <div class="stock-management-form">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div>
+                                <label class="form-label">Select Product</label>
+                                <select id="stockProductSelect" class="form-input" onchange="loadProductStockInfo()">
+                                    <option value="">Select a product...</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="form-label">Current Stock</label>
+                                <div style="font-size: 24px; font-weight: 700; color: #2c3e50; text-align: center; padding: 10px; background: #f8fafc; border-radius: 8px;">
+                                    <span id="currentStockDisplay">0</span> units
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 20px;">
+                            <label class="form-label">Stock Adjustment</label>
+                            <div style="display: flex; gap: 15px; margin-top: 10px;">
+                                <div style="flex: 1;">
+                                    <input type="number" id="stockAdjustmentQty" class="form-input" placeholder="Quantity" value="1">
+                                </div>
+                                <div style="display: flex; gap: 10px;">
+                                    <button class="btn btn-success" onclick="adjustStock('increase')">
+                                        ➕ Add Stock
+                                    </button>
+                                    <button class="btn btn-danger" onclick="adjustStock('decrease')">
+                                        ➖ Remove Stock
+                                    </button>
+                                </div>
+                            </div>
+                            <input type="text" id="stockAdjustmentReason" class="form-input" placeholder="Reason (optional)" style="margin-top: 10px;">
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: 20px 0 10px 0;">Stock Movement History</h3>
+                    <div style="max-height: 200px; overflow-y: auto;">
+                        <table class="stock-history-table" id="stockHistoryTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Quantity</th>
+                                    <th>New Total</th>
+                                    <th>Reason</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stockHistoryBody">
+                                <tr>
+                                    <td colspan="5" style="text-align: center; padding: 20px; color: #94a3b8;">
+                                        No stock history available
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Categories Tab -->
+                <div class="product-tab-content" id="categories-tab">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div>
+                            <h3 style="margin-bottom: 15px;">Manage Categories</h3>
+                            <div class="form-group">
+                                <label class="form-label">Add New Category</label>
+                                <div style="display: flex; gap: 10px;">
+                                    <input type="text" id="newCategoryName" class="form-input" placeholder="Category name">
+                                    <button class="btn btn-primary" onclick="addNewCategory()">
+                                        Add
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="category-tags" id="categoryList">
+                                <!-- Categories will be loaded here -->
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h3 style="margin-bottom: 15px;">Category Statistics</h3>
+                            <div id="categoryStats">
+                                <!-- Stats will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Bulk Operations Tab -->
+                <div class="product-tab-content" id="bulk-operations-tab">
+                    <h3 style="margin-bottom: 20px;">Bulk Operations</h3>
+                    
+                    <div class="bulk-operations-grid">
+                        <div class="bulk-operation-card" onclick="openBulkPriceUpdate()">
+                            <div class="bulk-operation-icon">💰</div>
+                            <div class="bulk-operation-title">Bulk Price Update</div>
+                            <div class="bulk-operation-desc">Update prices for multiple products at once</div>
+                        </div>
+                        
+                        <div class="bulk-operation-card" onclick="openBulkStockUpdate()">
+                            <div class="bulk-operation-icon">📦</div>
+                            <div class="bulk-operation-title">Bulk Stock Update</div>
+                            <div class="bulk-operation-desc">Update stock levels for multiple products</div>
+                        </div>
+                        
+                        <div class="bulk-operation-card" onclick="importProductsFromCSV()">
+                            <div class="bulk-operation-icon">📥</div>
+                            <div class="bulk-operation-title">CSV Import</div>
+                            <div class="bulk-operation-desc">Import products from CSV file</div>
+                        </div>
+                        
+                        <div class="bulk-operation-card" onclick="exportProductsToCSV()">
+                            <div class="bulk-operation-icon">📤</div>
+                            <div class="bulk-operation-title">CSV Export</div>
+                            <div class="bulk-operation-desc">Export all products to CSV</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Suppliers Tab -->
+                <div class="product-tab-content" id="suppliers-tab">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>Suppliers</h3>
+                        <button class="btn btn-primary" onclick="openAddSupplierModal()">
+                            👥 Add Supplier
+                        </button>
+                    </div>
+                    
+                    <div id="suppliersList">
+                        <!-- Suppliers will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Analytics Tab -->
+                <div class="product-tab-content" id="analytics-tab">
+                    <h3 style="margin-bottom: 20px;">Product Analytics</h3>
+                    
+                    <div class="analytics-grid">
+                        <div class="analytics-card">
+                            <div class="analytics-label">Total Products</div>
+                            <div class="analytics-value" id="totalProductsCount">0</div>
+                            <div class="analytics-trend">
+                                <span>↗️</span>
+                                <span class="trend-up">+12% this month</span>
+                            </div>
+                        </div>
+                        
+                        <div class="analytics-card">
+                            <div class="analytics-label">Total Stock Value</div>
+                            <div class="analytics-value" id="totalStockValue">Rs 0</div>
+                            <div class="analytics-trend">
+                                <span>↘️</span>
+                                <span class="trend-down">-5% this month</span>
+                            </div>
+                        </div>
+                        
+                        <div class="analytics-card">
+                            <div class="analytics-label">Low Stock Items</div>
+                            <div class="analytics-value" id="lowStockCount">0</div>
+                            <div class="analytics-trend">
+                                <span>⚠️</span>
+                                <span>Needs attention</span>
+                            </div>
+                        </div>
+                        
+                        <div class="analytics-card">
+                            <div class="analytics-label">Out of Stock</div>
+                            <div class="analytics-value" id="outOfStockCount">0</div>
+                            <div class="analytics-trend">
+                                <span>🚨</span>
+                                <span>Urgent restock needed</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: 30px 0 15px 0;">Best Selling Products</h3>
+                    <div id="bestSellingProducts">
+                        <!-- Best selling products will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeProductManagement()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock Modal -->
+    <div class="modal-overlay" id="lowStockModal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <button class="modal-close-btn" onclick="closeLowStockModal()">×</button>
+                <div class="modal-title">📉 Low Stock Items</div>
+                <div class="modal-subtitle">Items needing restock attention</div>
+            </div>
+            
+            <div class="low-stock-container" id="lowStockContent">
+                <!-- Low stock items will be loaded here -->
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn btn-success" onclick="generateRestockOrder()">
+                    📋 Generate Restock Order
+                </button>
+                <button class="btn btn-primary" onclick="exportLowStockList()">
+                    📥 Export List
+                </button>
+                <button class="btn btn-secondary" onclick="closeLowStockModal()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Reports Modal -->
+    <div class="modal-overlay" id="dailyReportsModal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <button class="modal-close-btn" onclick="closeDailyReportsModal()">×</button>
+                <div class="modal-title">📊 Daily Sales Report</div>
+                <div class="modal-subtitle" id="reportDateTitle">Loading date...</div>
+            </div>
+            
+            <div class="report-tabs">
+                <button class="report-tab active" onclick="switchReportTab('sales')">💰 Sales Summary</button>
+                <button class="report-tab" onclick="switchReportTab('products')">📦 Top Products</button>
+                <button class="report-tab" onclick="switchReportTab('payment')">💳 Payment Methods</button>
+                <button class="report-tab" onclick="switchReportTab('cashier')">👤 Cashier Performance</button>
+            </div>
+            
+            <div class="report-container" id="dailyReportContent">
+                <!-- Report content will be loaded here -->
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="printDailyReport()">
+                    🖨️ Print Report
+                </button>
+                <button class="btn btn-success" onclick="exportReportToExcel()">
+                    📊 Export to Excel
+                </button>
+                <button class="btn btn-secondary" onclick="closeDailyReportsModal()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Management Modal -->
+    <div class="modal-overlay" id="customerManagementModal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <button class="modal-close-btn" onclick="closeCustomerManagement()">×</button>
+                <div class="modal-title">👥 Customer Management</div>
+                <div class="modal-subtitle">Manage customer database and loyalty</div>
+            </div>
+            
+            <div class="customer-tabs">
+                <button class="customer-tab active" onclick="switchCustomerTab('all-customers')">👥 All Customers</button>
+                <button class="customer-tab" onclick="switchCustomerTab('add-customer')">➕ Add Customer</button>
+                <button class="customer-tab" onclick="switchCustomerTab('loyalty')">🏆 Loyalty Program</button>
+                <button class="customer-tab" onclick="switchCustomerTab('segments')">🎯 Customer Segments</button>
+            </div>
+            
+            <div class="customer-container" id="customerManagementContent">
+                <!-- Customer management content will be loaded here -->
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="exportCustomersToCSV()">
+                    📥 Export Customers
+                </button>
+                <button class="btn btn-secondary" onclick="closeCustomerManagement()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transactions Modal -->
+    <div class="modal-overlay" id="transactionsModal">
+        <div class="modal-content" style="max-width: 1000px;">
+            <div class="modal-header">
+                <button class="modal-close-btn" onclick="closeTransactions()">×</button>
+                <div class="modal-title">💰 Sales Transactions</div>
+                <div class="modal-subtitle">View and manage all sales transactions</div>
+            </div>
+            
+            <div class="transaction-filters">
+                <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                    <div>
+                        <label class="form-label">Date Range</label>
+                        <input type="date" id="startDate" class="form-input" style="width: 150px;">
+                    </div>
+                    <div>
+                        <label class="form-label">To</label>
+                        <input type="date" id="endDate" class="form-input" style="width: 150px;">
+                    </div>
+                    <div>
+                        <label class="form-label">Cashier</label>
+                        <select id="cashierFilter" class="form-input" style="width: 150px;">
+                            <option value="">All Cashiers</option>
+                        </select>
+                    </div>
+                    <div style="align-self: flex-end;">
+                        <button class="btn btn-primary" onclick="loadTransactions()">
+                            🔍 Filter
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="transactions-container" id="transactionsContent">
+                <!-- Transactions will be loaded here -->
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn btn-success" onclick="exportTransactions()">
+                    📊 Export Transactions
+                </button>
+                <button class="btn btn-primary" onclick="printTransactionReport()">
+                    🖨️ Print Report
+                </button>
+                <button class="btn btn-secondary" onclick="closeTransactions()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="widget.js"></script>
+</body>
+</html>
